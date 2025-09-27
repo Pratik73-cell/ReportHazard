@@ -1,0 +1,105 @@
+[
+  {
+    "description": "hgffdc",
+    "type": "Flood",
+    "lat": 29.531498228864727,
+    "lng": 83.97928464324067,
+    "id": 1758905422203
+  },
+  {
+    "hazardType": "Storm Surge",
+    "title": "",
+    "description": "",
+    "location": "",
+    "lat": "",
+    "lng": "",
+    "severity": "Low - Minor impact expected",
+    "contact": "",
+    "notes": "",
+    "id": 1758909350762
+  },
+  {
+    "hazardType": "Tsunami",
+    "title": "kjnk",
+    "description": "kjk",
+    "location": "",
+    "lat": "",
+    "lng": "",
+    "severity": "Medium - Noticeable impact",
+    "contact": "ytfy",
+    "notes": "yrdtr",
+    "id": 1758910862520
+  },
+  {
+    "hazardType": "Tsunami",
+    "title": "kjnk",
+    "description": "jh",
+    "location": "",
+    "lat": "87.66",
+    "lng": "900.9",
+    "severity": "Low - Minor impact expected",
+    "contact": "886768",
+    "notes": "8hjgj",
+    "id": 1758911484186
+  },
+  {
+    "hazardType": "Tsunami",
+    "title": "",
+    "description": "",
+    "location": "",
+    "lat": "",
+    "lng": "",
+    "severity": "Low - Minor impact expected",
+    "contact": "",
+    "notes": "",
+    "id": 1758912127871
+  },
+  {
+    "hazardType": "Tsunami",
+    "title": "gggh",
+    "description": "hgvhgv",
+    "location": "hgghg",
+    "lat": "87.66",
+    "lng": "900.9",
+    "severity": "Medium - Noticeable impact",
+    "contact": "886768",
+    "notes": "gggg",
+    "id": 1758912165198
+  },
+  {
+    "hazardType": "Tsunami",
+    "title": "",
+    "description": "",
+    "location": "",
+    "lat": "",
+    "lng": "",
+    "severity": "Low - Minor impact expected",
+    "contact": "",
+    "notes": "",
+    "id": 1758915186877
+  },
+  {
+    "hazardType": "",
+    "title": "",
+    "description": "",
+    "location": "",
+    "lat": "",
+    "lng": "",
+    "severity": "Low - Minor impact expected",
+    "contact": "",
+    "notes": "",
+    "id": 1758915224329
+  },
+  {
+    "hazardType": "",
+    "title": "",
+    "description": "",
+    "location": "",
+    "lat": "",
+    "lng": "",
+    "severity": "Low - Minor impact expected",
+    "contact": "",
+    "notes": "",
+    "id": 1758915271081
+  }
+]

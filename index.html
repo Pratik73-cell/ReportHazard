@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coastal Hazard Management Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body class="bg-gradient-to-br from-teal-50 to-cyan-100 min-h-screen">
+
+    <!-- Toast Notifications -->
+<div id="toastContainer" class="fixed top-4 right-4 space-y-2 z-50"></div>
+
+  <!-- Top Navbar -->
+  <header class="bg-white shadow p-4 flex justify-between items-center">
+    <div class="flex items-center space-x-2">
+      <div class="bg-teal-600 text-white p-2 rounded-lg">⚠️</div>
+      <div>
+        <h1 class="text-xl font-bold text-gray-800">Ocean Hazard Monitor</h1>
+        <p class="text-sm text-gray-500">Crowdsourced Maritime Safety Platform</p>
+      </div>
+    </div>
+    <div class="flex items-center space-x-4">
+      <div class="flex items-center bg-teal-50 px-3 py-1 rounded-full text-sm">
+        👤 Citizen Reporter <span class="ml-2 bg-teal-600 text-white px-2 rounded-full text-xs">citizen</span>
+      </div>
+      <button id="reportBtn" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">+ Report Hazard</button>
+    </div>
+  </header>
+
+  <!-- Tabs -->
+  <div class="flex justify-center bg-teal-100 py-3 space-x-8 font-semibold text-gray-600">
+    <button id="beforeTab" class="tab-btn active-tab flex items-center space-x-2">⏰ <span>BEFORE</span></button>
+    <button id="duringTab" class="tab-btn flex items-center space-x-2">⚡ <span>DURING</span></button>
+    <button id="afterTab" class="tab-btn flex items-center space-x-2">🔄 <span>AFTER</span></button>
+  </div>
+
+  <!-- Dashboard -->
+  <div class="grid md:grid-cols-3 gap-6 p-6">
+
+    <!-- Left: Map -->
+    <div class="md:col-span-2 bg-white rounded-xl shadow-lg p-4">
+      <h2 class="font-semibold text-lg mb-2 flex items-center">
+        🗺️ Interactive Map <span class="ml-2 bg-teal-100 text-teal-700 px-2 rounded-full text-sm" id="reportCount">3 Reports</span>
+      </h2>
+      <div class="flex space-x-2 mb-4">
+        <button class="hazard-filter px-3 py-1 rounded-lg bg-blue-900 text-white" data-type="all">All Hazards</button>
+        <button class="hazard-filter px-3 py-1 rounded-lg bg-gray-100" data-type="Tsunami">Tsunami</button>
+        <button class="hazard-filter px-3 py-1 rounded-lg bg-gray-100" data-type="Storm Surge">Storm Surge</button>
+        <button class="hazard-filter px-3 py-1 rounded-lg bg-gray-100" data-type="Flood">Flood</button>
+        <button class="hazard-filter px-3 py-1 rounded-lg bg-gray-100" data-type="High Wave">High Wave</button>
+      </div>
+      <div id="map" class="h-96 rounded-lg"></div>
+    </div>
+
+    <!-- Right: Alerts & Features -->
+    <div class="space-y-6">
+
+      <!-- Alerts -->
+      <div class="bg-white rounded-xl shadow p-4">
+        <h3 class="font-semibold text-gray-800 mb-3">🔔 Early Warnings & Alerts</h3>
+        <div class="flex space-x-2 mb-2">
+          <button onclick="alert('Audio Alerts Example: Playing sample alert 🔊')" class="px-2 py-1 bg-gray-100 rounded-lg">🔊 Audio Alerts</button>
+          <button onclick="alert('Language selection feature coming soon 🌐')" class="px-2 py-1 bg-gray-100 rounded-lg">🌐 Language</button>
+        </div>
+        <div class="space-y-3">
+          <button onclick="alert('Moderate winds expected tomorrow morning 🌬️')" class="w-full text-left bg-orange-50 p-3 rounded-lg flex justify-between items-center hover:bg-orange-100">
+            <span><span class="bg-orange-500 text-white px-2 py-0.5 rounded text-xs">Weather</span> Moderate winds expected tomorrow</span>
+            <span class="text-xs text-gray-500">2h ago</span>
+          </button>
+          <button onclick="alert('High tide warning for fishing activities 🌊')" class="w-full text-left bg-cyan-50 p-3 rounded-lg flex justify-between items-center hover:bg-cyan-100">
+            <span><span class="bg-cyan-500 text-white px-2 py-0.5 rounded text-xs">Tide</span> High tide warning for fishing</span>
+            <span class="text-xs text-gray-500">4h ago</span>
+          </button>
+        </div>
+      </div>
+
+
+
+      <!-- Forecast -->
+      <div class="bg-white rounded-xl shadow p-4">
+        <h3 class="font-semibold text-gray-800 mb-3">🌤️ Weather & Tide Forecast</h3>
+        <p class="text-gray-600 text-sm">Daily updates for fishing & farming. Includes tide height, wind speed, and rainfall chances.</p>
+      </div>
+
+      <!-- Flow Features -->
+      <div id="flowFeatures" class="bg-white rounded-xl shadow p-4"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-gray-900 text-white text-center py-4 mt-6">
+    © 2025 Ministry of Earth Sciences – INCOIS | All rights reserved
+  </footer>
+
+<!-- Report Hazard Modal -->
+<div id="reportModal" class="hidden fixed top-16 right-4 w-96 bg-white rounded-lg shadow-lg p-6 z-50">
+  <div class="bg-white w-full max-w-2xl rounded-lg shadow-lg p-6 relative">
+    
+    <!-- Close button -->
+    <button onclick="closeModal()" class="absolute top-3 right-3 text-gray-500 hover:text-gray-800">&times;</button>
+    
+    <!-- Step Progress Indicator -->
+    <div class="flex justify-between mb-6">
+      <div class="flex-1 text-center">
+        <div id="step1Indicator" class="w-8 h-8 mx-auto rounded-full bg-blue-600 text-white flex items-center justify-center">1</div>
+        <p class="text-sm mt-1">Hazard Type</p>
+      </div>
+      <div class="flex-1 text-center">
+        <div id="step2Indicator" class="w-8 h-8 mx-auto rounded-full bg-gray-300 text-gray-600 flex items-center justify-center">2</div>
+        <p class="text-sm mt-1">Location</p>
+      </div>
+      <div class="flex-1 text-center">
+        <div id="step3Indicator" class="w-8 h-8 mx-auto rounded-full bg-gray-300 text-gray-600 flex items-center justify-center">3</div>
+        <p class="text-sm mt-1">Details</p>
+      </div>
+    </div>
+
+    <!-- Step 1: Select Hazard -->
+<div id="step1" class="step">
+  <h3 class="text-lg font-semibold mb-2">Select Hazard Type</h3>
+  <div class="grid grid-cols-2 gap-3">
+    <button onclick="selectHazard('Tsunami', this)" 
+      class="hazardBtn px-3 py-2 border rounded hover:bg-blue-100">🌊 Tsunami</button>
+    <button onclick="selectHazard('Storm Surge', this)" 
+      class="hazardBtn px-3 py-2 border rounded hover:bg-blue-100">🌪️ Storm Surge</button>
+    <button onclick="selectHazard('Coastal Flood', this)" 
+      class="hazardBtn px-3 py-2 border rounded hover:bg-blue-100">🌧️ Coastal Flood</button>
+    <button onclick="selectHazard('High Wave', this)" 
+      class="hazardBtn px-3 py-2 border rounded hover:bg-blue-100">🌊 High Wave</button>
+  </div>
+
+  <!-- Navigation -->
+  <div class="flex justify-end space-x-2">
+    <button type="button" onclick="closeModal()" class="px-3 py-2 bg-gray-200 rounded">Cancel</button>
+    <button type="button" onclick="nextStep(2)" class="px-3 py-2 bg-blue-600 text-white rounded">Next →</button>
+  </div>
+</div>
+
+
+    <!-- Step 2: Location -->
+<div id="step2" class="step hidden">
+  <h3 class="text-lg font-semibold mb-2">Location</h3>
+  <input id="locationName" type="text" placeholder="Enter location name" class="w-full border p-2 rounded mb-2">
+
+  <div class="flex space-x-2">
+    <input id="latitude" type="text" placeholder="Latitude" class="w-1/2 border p-2 rounded">
+    <input id="longitude" type="text" placeholder="Longitude" class="w-1/2 border p-2 rounded">
+  </div>
+
+  <button type="button" onclick="getLiveLocation()" 
+    class="mt-2 px-3 py-2 bg-green-600 text-white rounded hover:bg-green-700">
+    📍 Use Live Location
+  </button>
+  <!-- Navigation -->
+  <div class="flex justify-between space-x-2">
+    <button type="button" onclick="nextStep(1)" class="px-3 py-2 bg-gray-200 rounded">← Previous</button>
+    <button type="button" onclick="nextStep(3)" class="px-3 py-2 bg-blue-600 text-white rounded">Next →</button>
+  </div>
+</div>
+
+
+    <!-- Step 3: Additional Details -->
+    <div id="step3" class="step hidden">
+      <h2 class="text-lg font-bold mb-3">Additional Information</h2>
+      <div class="border border-dashed p-4 rounded text-center cursor-pointer">
+        <p>📎 Click to upload photos/videos (optional)</p>
+        <input type="file" multiple class="hidden" id="mediaUpload">
+      </div>
+      <input type="email" id="contact" placeholder="Contact info (optional)" class="w-full border p-2 rounded mt-3">
+      <textarea id="notes" placeholder="Any additional notes..." class="w-full border p-2 mt-3 rounded"></textarea>
+      <div class="flex justify-between mt-4">
+        <button onclick="nextStep(2)" class="border px-4 py-2 rounded">Previous</button>
+        <button onclick="submitReport()" class="bg-green-600 text-white px-4 py-2 rounded">Submit Report</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Upload Media -->
+<div id="step3" class="step hidden">
+  <h3 class="text-lg font-semibold mb-2">Attach Photos/Videos</h3>
+  <input id="mediaFiles" type="file" accept="image/*,video/*" multiple class="w-full border p-2 rounded mb-2">
+  <div id="fileList" class="text-sm text-gray-600"></div>
+</div>
+
+
+  </div>
+</div>
+
+<script>
+ let currentStep = 1;
+
+function nextStep(step) {
+  // Hide all steps
+  document.querySelectorAll('.step').forEach(s => s.classList.add('hidden'));
+  
+  // Show selected step
+  const target = document.getElementById("step" + step);
+  if (target) {
+    target.classList.remove("hidden");
+    currentStep = step;
+  }
+}
+
+
+function getLiveLocation() {
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        document.getElementById("latitude").value = pos.coords.latitude.toFixed(6);
+        document.getElementById("longitude").value = pos.coords.longitude.toFixed(6);
+        showToast("📍 Live location fetched successfully!");
+      },
+      err => {
+        showToast("❌ Failed to fetch location: " + err.message, "error");
+      }
+    );
+  } else {
+    showToast("❌ Geolocation not supported", "error");
+  }
+}
+
+
+
+
+  async function submitReport() {
+  const report = {
+    hazardType,
+    title: document.getElementById("reportTitle").value,
+    description: document.getElementById("reportDesc").value,
+    location: document.getElementById("locationName").value,
+    lat: document.getElementById("latitude").value,
+    lng: document.getElementById("longitude").value,
+    severity: document.getElementById("severity").value,
+    contact: document.getElementById("contact").value,
+    notes: document.getElementById("notes").value
+  };
+
+  try {
+    const res = await fetch("http://localhost:4000/api/reports", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(report)
+    });
+    const data = await res.json();
+    console.log("✅ Report saved:", data);
+
+    // 🔹 Refresh reports table immediately
+    if (typeof fetchReports === "function") {
+      fetchReports();
+    }
+
+    alert("✅ Report submitted successfully!");
+  } catch (err) {
+    console.error("Error submitting report:", err);
+    alert("❌ Failed to submit report. Check backend.");
+  }
+
+  closeModal();
+}
+
+  function closeModal() {
+    document.getElementById("reportModal").classList.add("hidden");
+  }
+  function openModal() {
+  const btn = document.getElementById("reportBtn");
+  const modal = document.getElementById("reportModal");
+
+  const rect = btn.getBoundingClientRect();
+  modal.style.position = "absolute";
+  modal.style.top = rect.bottom + window.scrollY + "px";
+  modal.style.left = rect.left + "px";
+
+  modal.classList.remove("hidden");
+  nextStep(1);
+}
+// ✅ Show toast notification
+function showToast(message, type = "success") {
+  const container = document.getElementById("toastContainer");
+
+  const toast = document.createElement("div");
+  toast.className = `px-4 py-2 rounded shadow-md text-white transition transform 
+    ${type === "success" ? "bg-green-600" : "bg-red-600"} 
+    translate-x-0 opacity-100`;
+
+  toast.innerText = message;
+  container.appendChild(toast);
+
+  // Auto remove after 3s
+  setTimeout(() => {
+    toast.classList.add("opacity-0", "translate-x-5");
+    setTimeout(() => toast.remove(), 500);
+  }, 3000);
+}
+
+</script>
+
+
+
+  <!-- Script -->
+  <script>
+    // Map Setup
+    const map = L.map('map').setView([20.5937, 78.9629], 5);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+
+    let reports = [
+      { lat: 13.0827, lng: 80.2707, description: 'High waves in Chennai', type: 'High Wave' },
+      { lat: 22.5726, lng: 88.3639, description: 'Storm surge near Kolkata', type: 'Storm Surge' },
+      { lat: 8.0848, lng: 77.5495, description: 'Flooding in Tamil Nadu', type: 'Flood' }
+    ];
+
+    function renderMarkers(filterType = "all") {
+      map.eachLayer(layer => { if(layer instanceof L.Marker) map.removeLayer(layer); });
+      reports.filter(r => filterType==="all" || r.type===filterType).forEach(r => {
+        L.marker([r.lat, r.lng]).addTo(map).bindPopup(`<b>${r.type}</b><br>${r.description}`);
+      });
+      document.getElementById("reportCount").textContent = reports.length + " Reports";
+    }
+    renderMarkers();
+
+    document.querySelectorAll(".hazard-filter").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".hazard-filter").forEach(b => b.classList.remove("bg-blue-900","text-white"));
+        btn.classList.add("bg-blue-900","text-white");
+        renderMarkers(btn.dataset.type);
+      });
+    });
+
+    // Tabs and Flow Features
+    const flowData = {
+      before: ["🔔 Early Warnings & Alerts","📅 Tide & Weather Forecast","📚 Awareness Materials","🗺️ Resource Mapping","💼 Livelihood Tools"],
+      during: ["🚨 Real-time Alerts","📍 Hazard Reporting","🧭 Evacuation Routes","📞 Emergency Contact Hub","💬 Community Chat"],
+      after: ["📝 Damage Reporting & Relief Claims","🍚 Relief Resource Tracker","🤝 Volunteer & Donation Portal","📊 AI/Analytics Dashboard","🌱 Livelihood Recovery Support"]
+    };
+
+    function renderFeatures(stage){
+      const container = document.getElementById("flowFeatures");
+      container.innerHTML = `<h3 class="font-semibold mb-3">${stage.toUpperCase()} Disaster</h3>`;
+      flowData[stage].forEach(f=>{
+        const btn=document.createElement("button");
+        btn.className="w-full text-left p-2 mb-2 bg-gray-50 hover:bg-teal-100 rounded-lg text-sm";
+        btn.textContent=f;
+        btn.onclick=()=>alert(f+" details coming soon!");
+        container.appendChild(btn);
+      });
+    }
+    renderFeatures("before");
+
+    function activateTab(id,stage){
+      document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("text-gray-800","active-tab"));
+      document.getElementById(id).classList.add("text-gray-800","active-tab");
+      renderFeatures(stage);
+    }
+    document.getElementById("beforeTab").onclick=()=>activateTab("beforeTab","before");
+    document.getElementById("duringTab").onclick=()=>activateTab("duringTab","during");
+    document.getElementById("afterTab").onclick=()=>activateTab("afterTab","after");
+
+    // Modal Logic
+    const modal=document.getElementById("reportModal");
+    document.getElementById("reportBtn").onclick=()=>modal.classList.remove("hidden");
+    function closeModal(){ modal.classList.add("hidden"); }
+
+    document.getElementById("hazardForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const desc = document.getElementById("desc").value;
+  const type = document.getElementById("type").value;
+
+  const newReport = {
+    description: desc,
+    type: type,
+    lat: 20 + Math.random() * 10,  // simulate location
+    lng: 78 + Math.random() * 10
+  };
+
+  // Save to backend
+  const res = await fetch("http://localhost:4000/api/reports", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(newReport)
+  });
+
+  const data = await res.json();
+  console.log("Saved:", data);
+
+  // Update map immediately
+  reports.push(newReport);
+  renderMarkers();
+
+  alert("Report submitted and saved!");
+  fetchReports(); // Refresh the table after saving
+  e.target.reset();
+  closeModal();
+});
+
+// Show selected files
+document.getElementById("mediaFiles")?.addEventListener("change", e => {
+  const files = Array.from(e.target.files).map(f => f.name).join(", ");
+  document.getElementById("fileList").innerText = files || "No files selected";
+});
+
+// Submit with file upload
+async function submitReport() {
+  const formData = new FormData();
+  formData.append("hazardType", hazardType);
+  formData.append("title", document.getElementById("reportTitle").value);
+  formData.append("description", document.getElementById("reportDesc").value);
+  formData.append("location", document.getElementById("locationName").value);
+  formData.append("lat", document.getElementById("latitude").value);
+  formData.append("lng", document.getElementById("longitude").value);
+  formData.append("severity", document.getElementById("severity").value);
+  formData.append("contact", document.getElementById("contact").value);
+  formData.append("notes", document.getElementById("notes").value);
+
+  const files = document.getElementById("mediaFiles").files;
+  for (let i = 0; i < files.length; i++) {
+    formData.append("media", files[i]); // store in backend
+  }
+
+  try {
+    const res = await fetch("http://localhost:4000/api/reports", {
+      method: "POST",
+      body: formData
+    });
+    const data = await res.json();
+    console.log("✅ Report saved:", data);
+
+    showToast("✅ Report submitted successfully!", "success");
+  } catch (err) {
+    console.error("Error submitting report:", err);
+    showToast("❌ Failed to submit report.", "error");
+  }
+
+  closeModal();
+}
+
+async function fetchReports() {
+  try {
+    const res = await fetch("http://localhost:4000/api/reports");
+    const data = await res.json();
+    renderReportsTable(data);
+  } catch (err) {
+    console.error("Error fetching reports:", err);
+  }
+}
+
+
+
+// Load reports when page opens
+window.onload = () => {
+  fetchReports();
+  // 🔹 Auto-refresh every 10 seconds
+  setInterval(fetchReports, 10000);
+};
+
+  </script>
+
+</body>
+</html>
